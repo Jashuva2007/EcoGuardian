@@ -67,7 +67,7 @@ def execute_plan(plan: dict, start_date: Optional[str] = None) -> dict:
     # ── Upcoming tasks (next 7 days from today) ──────────────────────────────
     today = datetime.now(timezone.utc)
     upcoming = sorted(
-        [t for t in all_tasks if 0 <= (datetime.fromisoformat(t["due_date"]) - today).days <= 7],
+        [t for t in all_tasks if 0 <= (datetime.fromisoformat(t["due_date"]).replace(tzinfo=timezone.utc) - today).days <= 7],
         key=lambda t: t["due_date"]
     )[:6]
 
