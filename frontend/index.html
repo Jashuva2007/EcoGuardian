@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>EcoGuardian — Urban Garden Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,900;1,500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --moss:#2d4a2d;--fern:#4a7c59;--sage:#7aad85;--leaf:#a8d5a2;
+  --mist:#e8f5e2;--dew:#f0faf0;--earth:#5c4033;--clay:#9c6644;
+  --sand:#e8d5b0;--sun:#f5c842;--ink:#1a2e1a;--smoke:#6b7c6b;
+  --white:#ffffff;--red:#e53e3e;--orange:#dd6b20;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--dew);color:var(--ink);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;z-index:-1;
+  background:radial-gradient(ellipse 80% 50% at 5% 0%,rgba(122,173,133,.15) 0%,transparent 60%),
+  radial-gradient(ellipse 60% 70% at 95% 100%,rgba(45,74,45,.1) 0%,transparent 60%),
+  linear-gradient(160deg,#f5fff0 0%,#e8f5e2 40%,#f0faf5 100%)}
+
+/* ── Header ── */
+header{padding:18px 40px;display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid rgba(74,124,89,.15);background:rgba(255,255,255,.7);
+  backdrop-filter:blur(12px);position:sticky;top:0;z-index:200}
+.logo{display:flex;align-items:center;gap:12px}
+.logo-icon{width:42px;height:42px;background:linear-gradient(135deg,var(--moss),var(--fern));
+  border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:21px;
+  box-shadow:0 4px 14px rgba(45,74,45,.25)}
+.logo-text{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:900;color:var(--moss)}
+.logo-sub{font-size:.68rem;color:var(--smoke);text-transform:uppercase;letter-spacing:.1em}
+.header-right{display:flex;align-items:center;gap:12px}
+.user-chip{display:flex;align-items:center;gap:8px;padding:7px 14px;background:var(--mist);
+  border-radius:20px;font-size:.82rem;font-weight:600;color:var(--fern);cursor:pointer}
+.btn-sm{padding:7px 18px;border-radius:20px;font-size:.82rem;font-weight:600;cursor:pointer;
+  border:1.5px solid rgba(74,124,89,.3);background:white;color:var(--fern);transition:all .2s}
+.btn-sm:hover{background:var(--mist)}
+.btn-sm.danger{color:var(--red);border-color:rgba(229,62,62,.3)}
+
+/* ── Views ── */
+.view{display:none;max-width:1160px;margin:0 auto;padding:40px 24px 80px}
+.view.active{display:block}
+
+/* ── Auth ── */
+#view-auth{max-width:480px}
+.auth-card{background:white;border-radius:24px;padding:48px;
+  box-shadow:0 8px 40px rgba(45,74,45,.1);border:1px solid rgba(122,173,133,.2)}
+.auth-logo{text-align:center;margin-bottom:32px}
+.auth-logo .logo-icon{width:60px;height:60px;font-size:28px;margin:0 auto 12px}
+.auth-title{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:900;color:var(--moss);text-align:center}
+.auth-sub{text-align:center;color:var(--smoke);font-size:.9rem;margin-top:6px;margin-bottom:28px}
+.form-group{margin-bottom:18px}
+.form-group label{display:block;font-size:.82rem;font-weight:600;color:var(--moss);margin-bottom:6px}
+.form-group input,.form-group select{width:100%;padding:12px 16px;border:1.5px solid rgba(122,173,133,.3);
+  border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.95rem;color:var(--ink);
+  background:var(--dew);transition:border-color .2s,box-shadow .2s;outline:none}
+.form-group input:focus,.form-group select:focus{border-color:var(--fern);box-shadow:0 0 0 3px rgba(74,124,89,.1)}
+.btn-primary{width:100%;padding:14px;background:linear-gradient(135deg,var(--moss),var(--fern));
+  color:white;border:none;border-radius:12px;font-family:'DM Sans',sans-serif;font-size:1rem;
+  font-weight:600;cursor:pointer;transition:transform .2s,box-shadow .2s;
+  box-shadow:0 4px 16px rgba(45,74,45,.25)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 6px 24px rgba(45,74,45,.3)}
+.btn-primary:disabled{opacity:.6;cursor:not-allowed;transform:none}
+.auth-toggle{text-align:center;margin-top:20px;font-size:.88rem;color:var(--smoke)}
+.auth-toggle a{color:var(--fern);font-weight:600;cursor:pointer;text-decoration:none}
+.error-msg{background:#fff5f5;border:1.5px solid #fca5a5;color:#9b1c1c;
+  padding:10px 14px;border-radius:8px;font-size:.85rem;margin-bottom:16px;display:none}
+
+/* ── Setup ── */
+.section-eyebrow{font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--fern);margin-bottom:6px}
+.section-title{font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;
+  color:var(--moss);margin-bottom:8px;line-height:1.15}
+.section-sub{font-size:.95rem;color:var(--smoke);margin-bottom:32px;line-height:1.6}
+.setup-card{background:white;border-radius:24px;padding:44px;
+  box-shadow:0 6px 32px rgba(45,74,45,.09);border:1px solid rgba(122,173,133,.18);margin-bottom:28px}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-bottom:28px}
+.goals-wrap{margin-bottom:28px}
+.goals-grid{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.goal-chip{padding:8px 16px;border:1.5px solid rgba(122,173,133,.35);border-radius:20px;
+  font-size:.83rem;font-weight:500;color:var(--fern);cursor:pointer;transition:all .2s;
+  user-select:none;background:white}
+.goal-chip:hover{background:var(--mist)}
+.goal-chip.active{background:linear-gradient(135deg,var(--fern),var(--sage));color:white;
+  border-color:transparent;box-shadow:0 2px 8px rgba(74,124,89,.25)}
+.btn-generate{display:inline-flex;align-items:center;gap:10px;padding:15px 36px;
+  background:linear-gradient(135deg,var(--moss),var(--fern));color:white;border:none;
+  border-radius:12px;font-family:'DM Sans',sans-serif;font-size:1rem;font-weight:600;
+  cursor:pointer;transition:transform .2s,box-shadow .2s;box-shadow:0 4px 18px rgba(45,74,45,.28)}
+.btn-generate:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(45,74,45,.32)}
+.btn-generate:disabled{opacity:.6;cursor:not-allowed;transform:none}
+
+/* ── Loading ── */
+#view-loading{text-align:center;padding-top:80px}
+.loading-title{font-family:'Playfair Display',serif;font-size:1.6rem;color:var(--moss);margin-bottom:8px}
+.loading-sub{font-size:.9rem;color:var(--smoke);margin-bottom:44px}
+.agent-pipeline{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;margin-bottom:32px}
+.agent-node{display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px 26px;
+  border-radius:18px;background:var(--mist);border:2px solid rgba(122,173,133,.25);
+  min-width:130px;transition:all .4s;opacity:.35}
+.agent-node.active{opacity:1;background:linear-gradient(135deg,rgba(45,74,45,.07),rgba(74,124,89,.11));
+  border-color:var(--fern);box-shadow:0 4px 20px rgba(74,124,89,.18);animation:pulse 1.5s infinite}
+.agent-node.done{opacity:1;background:linear-gradient(135deg,rgba(74,124,89,.1),rgba(122,173,133,.13));border-color:var(--sage)}
+@keyframes pulse{0%,100%{box-shadow:0 4px 20px rgba(74,124,89,.18)}50%{box-shadow:0 4px 30px rgba(74,124,89,.38)}}
+.agent-emoji{font-size:2rem}
+.agent-name{font-weight:600;font-size:.85rem;color:var(--moss)}
+.agent-status{font-size:.73rem;color:var(--smoke)}
+.pipeline-arrow{font-size:1.4rem;color:var(--sage)}
+
+/* ── Dashboard ── */
+.weather-bar{background:linear-gradient(135deg,var(--moss),var(--fern));border-radius:20px;
+  padding:22px 30px;color:white;display:flex;align-items:center;gap:28px;flex-wrap:wrap;
+  margin-bottom:24px;box-shadow:0 6px 28px rgba(45,74,45,.22);position:relative;overflow:hidden}
+.weather-bar::after{content:'🌿';position:absolute;right:28px;top:50%;transform:translateY(-50%);
+  font-size:5rem;opacity:.1;pointer-events:none}
+.wstat{text-align:center}.wstat-val{font-size:1.5rem;font-weight:700}
+.wstat-lbl{font-size:.68rem;opacity:.8;text-transform:uppercase;letter-spacing:.07em}
+.weather-phrase{font-size:1rem;font-weight:500;flex:1}
+.alert-banner{background:linear-gradient(135deg,#fff3cd,#ffe69c);border:1.5px solid var(--sun);
+  border-radius:12px;padding:12px 18px;margin-bottom:12px;display:flex;align-items:center;
+  gap:10px;font-size:.88rem;font-weight:500;color:#6b4c00}
+.stats-row{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+.stat-pill{background:white;border:1px solid rgba(122,173,133,.2);border-radius:16px;
+  padding:14px 20px;flex:1;min-width:120px;text-align:center;
+  box-shadow:0 2px 10px rgba(45,74,45,.06)}
+.stat-val{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:700;color:var(--fern)}
+.stat-lbl{font-size:.74rem;color:var(--smoke);margin-top:2px}
+.summary-box{background:linear-gradient(135deg,rgba(45,74,45,.04),rgba(74,124,89,.07));
+  border:1.5px solid rgba(74,124,89,.18);border-radius:16px;padding:22px 26px;margin-bottom:24px}
+.summary-title{font-family:'Playfair Display',serif;font-size:1.25rem;font-weight:700;color:var(--moss);margin-bottom:10px}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;margin-bottom:24px}
+.card{background:white;border-radius:20px;padding:24px;box-shadow:0 3px 18px rgba(45,74,45,.07);border:1px solid rgba(122,173,133,.14)}
+.card-header{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.card-icon{width:38px;height:38px;background:var(--mist);border-radius:9px;
+  display:flex;align-items:center;justify-content:center;font-size:1.1rem}
+.card-title{font-family:'Playfair Display',serif;font-size:1.05rem;font-weight:700;color:var(--moss)}
+.crop-item{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;
+  background:var(--dew);border-radius:9px;gap:10px;margin-bottom:8px;border:1px solid rgba(122,173,133,.14)}
+.crop-name{font-weight:600;font-size:.9rem}.crop-reason{font-size:.76rem;color:var(--smoke);margin-top:2px}
+.crop-meta{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0}
+.badge{display:inline-block;padding:3px 9px;border-radius:10px;font-size:.68rem;font-weight:700;text-transform:capitalize}
+.badge-easy{background:#d4edda;color:#155724}.badge-medium{background:#fff3cd;color:#856404}.badge-hard{background:#f8d7da;color:#721c24}
+.badge-essential{background:#d4edda;color:#155724}.badge-recommended{background:#fff3cd;color:#856404}.badge-optional{background:#e2e3e5;color:#495057}
+.task-item{display:flex;align-items:flex-start;gap:10px;padding:10px 14px;border-radius:9px;
+  border-left:3px solid var(--sage);background:var(--dew);cursor:pointer;transition:all .2s;margin-bottom:8px}
+.task-item:hover{background:var(--mist)}.task-item.done{opacity:.5;border-left-color:#ccc}
+.task-item.done .task-text{text-decoration:line-through}
+.task-check{width:19px;height:19px;border-radius:50%;border:2px solid var(--sage);flex-shrink:0;
+  margin-top:2px;display:flex;align-items:center;justify-content:center;font-size:.6rem;color:white;transition:all .2s}
+.task-item.done .task-check{background:var(--sage);border-color:var(--sage)}
+.task-text{font-size:.87rem;font-weight:500}.task-due{font-size:.73rem;color:var(--smoke);margin-top:2px}
+.priority-high{border-left-color:#e53e3e}.priority-medium{border-left-color:var(--fern)}.priority-low{border-left-color:var(--leaf)}
+.sensor-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.sensor-item{background:var(--dew);border-radius:10px;padding:12px 10px;text-align:center;border:1px solid rgba(122,173,133,.15)}
+.sensor-val{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;color:var(--moss)}
+.sensor-lbl{font-size:.68rem;color:var(--smoke);margin-top:3px}
+
+/* ── Weekly plan ── */
+.week-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+.week-tab{padding:8px 17px;border-radius:20px;font-size:.8rem;font-weight:600;cursor:pointer;
+  border:1.5px solid rgba(122,173,133,.3);color:var(--fern);background:white;transition:all .2s}
+.week-tab:hover{background:var(--mist)}
+.week-tab.active{background:linear-gradient(135deg,var(--fern),var(--sage));color:white;border-color:transparent;box-shadow:0 2px 8px rgba(74,124,89,.25)}
+.week-content{display:none;animation:fadeIn .25s ease}
+.week-content.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.week-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.week-theme{font-family:'Playfair Display',serif;font-size:1.35rem;font-weight:700;color:var(--moss)}
+.week-label-badge{font-size:.76rem;color:var(--smoke);background:var(--mist);padding:5px 12px;border-radius:20px}
+.week-focus{font-size:.9rem;color:var(--smoke);margin-bottom:16px;font-style:italic}
+.week-tasks-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-bottom:12px}
+.week-task-card{padding:12px 16px;border-radius:10px;background:var(--dew);border:1px solid rgba(122,173,133,.18);
+  font-size:.85rem;line-height:1.5;display:flex;gap:9px;align-items:flex-start}
+.task-num{width:21px;height:21px;border-radius:50%;background:linear-gradient(135deg,var(--fern),var(--sage));
+  color:white;font-size:.66rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.milestone-badge{display:inline-flex;align-items:center;gap:8px;padding:9px 18px;
+  background:linear-gradient(135deg,rgba(245,200,66,.12),rgba(245,200,66,.22));
+  border:1.5px solid rgba(245,200,66,.45);border-radius:10px;font-size:.85rem;font-weight:600;color:#6b4c00;margin-top:10px}
+.warning-item{display:flex;align-items:center;gap:8px;padding:9px 14px;
+  background:rgba(221,107,32,.07);border:1px solid rgba(221,107,32,.2);
+  border-radius:9px;font-size:.83rem;color:#c05621;margin-top:8px}
+
+/* ── Shopping ── */
+.shop-group-title{font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;
+  color:var(--smoke);margin-bottom:10px;margin-top:18px}
+.shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.shop-item{padding:13px 16px;border-radius:11px;background:var(--dew);border:1px solid rgba(122,173,133,.18)}
+.shop-name{font-weight:600;font-size:.88rem}.shop-qty{font-size:.78rem;color:var(--smoke);margin-top:3px}
+.shop-footer{display:flex;justify-content:space-between;align-items:center;margin-top:7px}
+.shop-cost{font-size:.76rem;color:var(--fern);font-weight:600}
+
+/* ── Reminders ── */
+.reminder-list{display:flex;flex-direction:column;gap:8px;max-height:400px;overflow-y:auto}
+.reminder-item{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:9px;
+  background:var(--dew);border:1px solid rgba(122,173,133,.14);cursor:pointer;transition:all .2s}
+.reminder-item:hover{background:var(--mist)}
+.reminder-item.done{opacity:.45}.reminder-item.done .reminder-msg{text-decoration:line-through}
+.reminder-icon{font-size:1.1rem;flex-shrink:0}
+.reminder-msg{font-size:.86rem;font-weight:500;flex:1}.reminder-date{font-size:.73rem;color:var(--smoke)}
+
+/* ── Profiles view ── */
+.profiles-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px;margin-top:20px}
+.profile-card{background:white;border-radius:18px;padding:22px;border:1px solid rgba(122,173,133,.18);
+  box-shadow:0 2px 14px rgba(45,74,45,.07);cursor:pointer;transition:all .25s;position:relative}
+.profile-card:hover{transform:translateY(-3px);box-shadow:0 6px 24px rgba(45,74,45,.12)}
+.profile-card.selected{border-color:var(--fern);box-shadow:0 0 0 3px rgba(74,124,89,.15)}
+.profile-city{font-family:'Playfair Display',serif;font-size:1.15rem;font-weight:700;color:var(--moss)}
+.profile-meta{font-size:.8rem;color:var(--smoke);margin-top:5px}
+.profile-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.profile-tag{padding:3px 10px;background:var(--mist);border-radius:10px;font-size:.72rem;font-weight:500;color:var(--fern)}
+.profile-actions{display:flex;gap:8px;margin-top:14px}
+.btn-outline{padding:7px 16px;border:1.5px solid rgba(122,173,133,.35);border-radius:8px;
+  background:white;font-size:.8rem;font-weight:600;color:var(--fern);cursor:pointer;transition:all .2s}
+.btn-outline:hover{background:var(--mist)}
+.plans-list{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.plan-row{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;
+  background:white;border-radius:11px;border:1px solid rgba(122,173,133,.16);cursor:pointer;transition:all .2s}
+.plan-row:hover{background:var(--mist)}
+.plan-row-title{font-weight:600;font-size:.9rem;color:var(--moss)}
+.plan-row-date{font-size:.76rem;color:var(--smoke)}
+.add-profile-btn{display:flex;align-items:center;justify-content:center;gap:10px;
+  border:2px dashed rgba(122,173,133,.4);border-radius:18px;padding:28px;
+  cursor:pointer;transition:all .2s;color:var(--fern);font-weight:600;font-size:.95rem}
+.add-profile-btn:hover{background:var(--mist);border-color:var(--fern)}
+
+/* ── Misc ── */
+.tips-list{display:flex;flex-direction:column;gap:9px}
+.tip-item{display:flex;gap:10px;padding:10px 14px;background:var(--dew);border-radius:9px;font-size:.86rem;line-height:1.5}
+.section-card{background:white;border-radius:20px;padding:32px;box-shadow:0 3px 18px rgba(45,74,45,.07);
+  border:1px solid rgba(122,173,133,.14);margin-bottom:22px}
+.cost-summary{background:linear-gradient(135deg,rgba(74,124,89,.08),rgba(122,173,133,.12));
+  border-radius:12px;padding:14px 20px;display:flex;gap:24px;flex-wrap:wrap;margin-bottom:16px}
+.cost-item{text-align:center}
+.cost-val{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;color:var(--moss)}
+.cost-lbl{font-size:.72rem;color:var(--smoke)}
+.llm-badge{display:inline-block;padding:3px 10px;border-radius:10px;font-size:.7rem;font-weight:600;
+  background:var(--mist);color:var(--fern);margin-left:8px;vertical-align:middle}
+.nav-tabs{display:flex;gap:4px;padding:0 8px;margin-bottom:28px;border-bottom:1px solid rgba(122,173,133,.2)}
+.nav-tab{padding:10px 20px;font-size:.88rem;font-weight:600;cursor:pointer;color:var(--smoke);
+  border-bottom:2.5px solid transparent;transition:all .2s}
+.nav-tab:hover{color:var(--fern)}
+.nav-tab.active{color:var(--fern);border-bottom-color:var(--fern)}
+.tab-content{display:none}.tab-content.active{display:block;animation:fadeIn .25s ease}
+.empty-state{text-align:center;padding:48px 24px;color:var(--smoke)}
+.empty-icon{font-size:3rem;margin-bottom:12px}
+.empty-text{font-size:.95rem}
+@media(max-width:640px){
+  header{padding:14px 18px}.view{padding:22px 14px 60px}
+  .setup-card{padding:24px 18px}.section-title{font-size:1.5rem}
+  .weather-bar{gap:14px}.section-card{padding:20px 16px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🌿</div>
+    <div>
+      <div class="logo-text">EcoGuardian</div>
+      <div class="logo-sub">Urban Garden Intelligence</div>
+    </div>
+  </div>
+  <div class="header-right" id="header-right">
+    <div style="font-size:.78rem;color:var(--smoke);background:var(--mist);padding:5px 12px;border-radius:20px">
+      Track 4 — Agent Teamwork
+    </div>
+  </div>
+</header>
+
+<!-- ══ VIEW: AUTH ═══════════════════════════════════════════════════════════ -->
+<div class="view active" id="view-auth" style="padding-top:60px">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="logo-icon">🌿</div>
+      <div class="auth-title">EcoGuardian</div>
+      <div class="auth-sub">Your AI-powered urban garden companion</div>
+    </div>
+    <div class="error-msg" id="auth-error"></div>
+    <!-- Login form -->
+    <div id="form-login">
+      <div class="form-group"><label>Username</label><input type="text" id="login-username" placeholder="Enter username"/></div>
+      <div class="form-group"><label>Password</label><input type="password" id="login-password" placeholder="Enter password"/></div>
+      <button class="btn-primary" onclick="doLogin()">Sign In</button>
+      <div class="auth-toggle">No account? <a onclick="toggleAuth()">Create one free →</a></div>
+      <div style="text-align:center;margin-top:16px">
+        <a onclick="demoLogin()" style="font-size:.82rem;color:var(--smoke);cursor:pointer;text-decoration:underline">Continue as Demo (no account needed)</a>
+      </div>
+    </div>
+    <!-- Register form -->
+    <div id="form-register" style="display:none">
+      <div class="form-group"><label>Username</label><input type="text" id="reg-username" placeholder="Choose a username"/></div>
+      <div class="form-group"><label>Password</label><input type="password" id="reg-password" placeholder="Min 6 characters"/></div>
+      <button class="btn-primary" onclick="doRegister()">Create Account</button>
+      <div class="auth-toggle">Have an account? <a onclick="toggleAuth()">Sign in →</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ VIEW: SETUP ══════════════════════════════════════════════════════════ -->
+<div class="view" id="view-setup">
+  <div class="section-eyebrow">Garden Profile</div>
+  <h1 class="section-title">Build Your Personalised Plan</h1>
+  <p class="section-sub">Our three AI agents — Retriever, Planner, and Executor — will collaborate to create your 8-week urban garden roadmap.</p>
+  <div class="setup-card">
+    <div class="form-grid">
+      <div class="form-group"><label>Profile Name</label><input type="text" id="f-pname" value="My Balcony Garden" placeholder="e.g. Balcony Garden"/></div>
+      <div class="form-group"><label>City (India)</label><input type="text" id="f-city" value="Bangalore" placeholder="e.g. Bangalore, Mumbai..."/></div>
+      <div class="form-group"><label>Space Type</label>
+        <select id="f-space"><option value="balcony">Balcony</option><option value="rooftop">Rooftop</option><option value="windowsill">Windowsill</option><option value="indoor">Indoor</option><option value="backyard">Backyard</option></select>
+      </div>
+      <div class="form-group"><label>Space Size (sq ft)</label><input type="number" id="f-sqft" value="40" min="5" max="5000"/></div>
+      <div class="form-group"><label>Daily Sunlight (hours)</label><input type="number" id="f-sun" value="5" min="1" max="12" step="0.5"/></div>
+      <div class="form-group"><label>Experience Level</label>
+        <select id="f-exp"><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="expert">Expert</option></select>
+      </div>
+      <div class="form-group"><label>Hours Available per Week</label><input type="number" id="f-time" value="3" min="1" max="40" step="0.5"/></div>
+      <div class="form-group"><label>Soil Type</label>
+        <select id="f-soil"><option value="potting mix">Potting Mix</option><option value="red soil">Red Soil</option><option value="black soil">Black Soil</option><option value="sandy loam">Sandy Loam</option><option value="coco peat mix">Coco Peat Mix</option></select>
+      </div>
+    </div>
+    <div class="goals-wrap">
+      <div class="section-eyebrow">Your Goals</div>
+      <div class="goals-grid" id="goals-grid">
+        <div class="goal-chip active" data-goal="grow fresh herbs">🌿 Fresh Herbs</div>
+        <div class="goal-chip active" data-goal="reduce food expenses">💰 Cut Food Costs</div>
+        <div class="goal-chip" data-goal="learn sustainable gardening">🌍 Sustainability</div>
+        <div class="goal-chip" data-goal="teach children about nature">👨‍👩‍👧 Teach Kids</div>
+        <div class="goal-chip" data-goal="grow vegetables">🥕 Vegetables</div>
+        <div class="goal-chip" data-goal="improve mental wellbeing">🧘 Mental Wellbeing</div>
+        <div class="goal-chip" data-goal="composting and zero waste">♻️ Zero Waste</div>
+        <div class="goal-chip" data-goal="grow medicinal plants">💊 Medicinal Plants</div>
+      </div>
+    </div>
+    <button class="btn-generate" id="btn-generate" onclick="generatePlan()">
+      <span>🚀</span> Activate EcoGuardian Agents
+    </button>
+  </div>
+</div>
+
+<!-- ══ VIEW: LOADING ════════════════════════════════════════════════════════ -->
+<div class="view" id="view-loading" style="text-align:center;max-width:700px">
+  <div class="loading-title">EcoGuardian Agents Collaborating...</div>
+  <div class="loading-sub" id="loading-sub">Initialising pipeline</div>
+  <div class="agent-pipeline">
+    <div class="agent-node" id="node-retriever"><div class="agent-emoji">🐝</div><div class="agent-name">Retriever</div><div class="agent-status" id="st-retriever">Waiting</div></div>
+    <div class="pipeline-arrow">→</div>
+    <div class="agent-node" id="node-planner"><div class="agent-emoji">🌳</div><div class="agent-name">Planner</div><div class="agent-status" id="st-planner">Waiting</div></div>
+    <div class="pipeline-arrow">→</div>
+    <div class="agent-node" id="node-executor"><div class="agent-emoji">🌧️</div><div class="agent-name">Executor</div><div class="agent-status" id="st-executor">Waiting</div></div>
+  </div>
+</div>
+
+<!-- ══ VIEW: DASHBOARD ══════════════════════════════════════════════════════ -->
+<div class="view" id="view-dashboard">
+  <div id="alerts-container"></div>
+  <div class="weather-bar" id="weather-bar"></div>
+  <div class="stats-row" id="stats-row"></div>
+  <div class="summary-box" id="summary-box"></div>
+
+  <div class="nav-tabs">
+    <div class="nav-tab active" onclick="dashTab('overview',this)">Overview</div>
+    <div class="nav-tab" onclick="dashTab('weekly',this)">Weekly Plan</div>
+    <div class="nav-tab" onclick="dashTab('shopping',this)">Shopping</div>
+    <div class="nav-tab" onclick="dashTab('reminders',this)">Reminders</div>
+  </div>
+
+  <!-- Overview tab -->
+  <div class="tab-content active" id="tab-overview">
+    <div class="cards-grid">
+      <div class="card"><div class="card-header"><div class="card-icon">🌱</div><div class="card-title">Recommended Crops</div></div><div id="crop-list"></div></div>
+      <div class="card"><div class="card-header"><div class="card-icon">✅</div><div class="card-title">Upcoming Tasks</div></div><div id="task-list"></div></div>
+      <div class="card"><div class="card-header"><div class="card-icon">📡</div><div class="card-title">Soil Sensor Data</div></div><div class="sensor-grid" id="sensor-grid"></div></div>
+    </div>
+    <div class="card"><div class="card-header"><div class="card-icon">💡</div><div class="card-title">Success Tips</div></div><div class="tips-list" id="tips-list"></div></div>
+  </div>
+
+  <!-- Weekly tab -->
+  <div class="tab-content" id="tab-weekly">
+    <div class="section-card">
+      <div class="week-tabs" id="week-tabs"></div>
+      <div id="week-panels"></div>
+    </div>
+  </div>
+
+  <!-- Shopping tab -->
+  <div class="tab-content" id="tab-shopping">
+    <div class="section-card">
+      <div class="cost-summary" id="cost-summary"></div>
+      <div id="shopping-content"></div>
+    </div>
+  </div>
+
+  <!-- Reminders tab -->
+  <div class="tab-content" id="tab-reminders">
+    <div class="section-card">
+      <div class="card-header" style="margin-bottom:16px"><div class="card-icon">🔔</div><div class="card-title">Your Reminder Schedule</div></div>
+      <div class="reminder-list" id="reminder-list"></div>
+    </div>
+  </div>
+
+  <div style="text-align:center;margin-top:40px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+    <button class="btn-generate" onclick="showView('view-setup')" style="background:linear-gradient(135deg,var(--earth),var(--clay))">🔄 New Plan</button>
+    <button class="btn-generate" onclick="showView('view-profiles')" style="background:linear-gradient(135deg,var(--fern),var(--sage))">📂 My Profiles</button>
+  </div>
+</div>
+
+<!-- ══ VIEW: PROFILES ═══════════════════════════════════════════════════════ -->
+<div class="view" id="view-profiles">
+  <div class="section-eyebrow">Your Account</div>
+  <h2 class="section-title">Garden Profiles & Saved Plans</h2>
+  <div class="nav-tabs">
+    <div class="nav-tab active" onclick="profileTab('profiles',this)">My Profiles</div>
+    <div class="nav-tab" onclick="profileTab('savedplans',this)">Saved Plans</div>
+  </div>
+  <div class="tab-content active" id="tab-profiles">
+    <div class="profiles-grid" id="profiles-grid"></div>
+  </div>
+  <div class="tab-content" id="tab-savedplans">
+    <div class="plans-list" id="plans-list"></div>
+  </div>
+  <div style="margin-top:24px">
+    <button class="btn-outline" onclick="showView('view-setup')">← Back to Setup</button>
+  </div>
+</div>
+
+<script>
+// ══ State ════════════════════════════════════════════════════════════════════
+const API = 'http://localhost:8000';
+let token = localStorage.getItem('eco_token') || '';
+let currentUser = JSON.parse(localStorage.getItem('eco_user') || 'null');
+let planData = null;
+
+// ══ Boot ═════════════════════════════════════════════════════════════════════
+window.onload = () => {
+  document.querySelectorAll('.goal-chip').forEach(c => c.addEventListener('click', () => c.classList.toggle('active')));
+  if (token && currentUser) { setLoggedInHeader(); showView('view-setup'); }
+  else showView('view-auth');
+};
+
+// ══ Auth ══════════════════════════════════════════════════════════════════════
+function toggleAuth() {
+  document.getElementById('form-login').style.display = document.getElementById('form-login').style.display === 'none' ? '' : 'none';
+  document.getElementById('form-register').style.display = document.getElementById('form-register').style.display === 'none' ? '' : 'none';
+  document.getElementById('auth-error').style.display = 'none';
+}
+async function doLogin() {
+  const u = document.getElementById('login-username').value.trim();
+  const p = document.getElementById('login-password').value;
+  if (!u || !p) return showAuthError('Enter username and password.');
+  try {
+    const res = await api('/api/auth/login', 'POST', {username:u, password:p}, false);
+    storeAuth(res.token, res.user); setLoggedInHeader(); showView('view-setup');
+  } catch(e) { showAuthError(e.message); }
+}
+async function doRegister() {
+  const u = document.getElementById('reg-username').value.trim();
+  const p = document.getElementById('reg-password').value;
+  if (!u || !p) return showAuthError('Fill all fields.');
+  try {
+    const res = await api('/api/auth/register', 'POST', {username:u, password:p}, false);
+    storeAuth(res.token, res.user); setLoggedInHeader(); showView('view-setup');
+  } catch(e) { showAuthError(e.message); }
+}
+async function demoLogin() {
+  token = 'demo'; currentUser = {username:'Demo', id:'demo'};
+  setLoggedInHeader(); showView('view-setup');
+}
+function storeAuth(t, u) {
+  token = t; currentUser = u;
+  localStorage.setItem('eco_token', t);
+  localStorage.setItem('eco_user', JSON.stringify(u));
+}
+function logout() {
+  token = ''; currentUser = null;
+  localStorage.removeItem('eco_token'); localStorage.removeItem('eco_user');
+  document.getElementById('header-right').innerHTML = `<div style="font-size:.78rem;color:var(--smoke);background:var(--mist);padding:5px 12px;border-radius:20px">Track 4 — Agent Teamwork</div>`;
+  showView('view-auth');
+}
+function setLoggedInHeader() {
+  document.getElementById('header-right').innerHTML = `
+    <div class="user-chip" onclick="showView('view-profiles')">👤 ${currentUser?.username || 'User'}</div>
+    <button class="btn-sm danger" onclick="logout()">Sign out</button>`;
+}
+function showAuthError(msg) { const e = document.getElementById('auth-error'); e.textContent = msg; e.style.display = 'block'; }
+
+// ══ Navigation ════════════════════════════════════════════════════════════════
+function showView(id) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  const el = document.getElementById(id);
+  if (el) { el.classList.add('active'); window.scrollTo({top:0,behavior:'smooth'}); }
+  if (id === 'view-profiles') loadProfiles();
+}
+function dashTab(name, el) {
+  document.querySelectorAll('.nav-tabs:first-of-type .nav-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('#view-dashboard .tab-content').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+}
+function profileTab(name, el) {
+  document.querySelectorAll('#view-profiles .nav-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('#view-profiles .tab-content').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  if (name === 'savedplans') loadSavedPlans();
+}
+
+// ══ API helper ═══════════════════════════════════════════════════════════════
+async function api(path, method='GET', body=null, auth=true) {
+  const headers = {'Content-Type':'application/json'};
+  if (auth && token && token !== 'demo') headers['Authorization'] = 'Bearer ' + token;
+  const res = await fetch(API + path, {method, headers, body: body ? JSON.stringify(body) : undefined});
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.detail || 'Request failed');
+  return data;
+}
+
+// ══ Generate plan ═════════════════════════════════════════════════════════════
+async function generatePlan() {
+  const btn = document.getElementById('btn-generate');
+  const goals = [...document.querySelectorAll('.goal-chip.active')].map(c => c.dataset.goal);
+  const profile = {
+    profile_name: document.getElementById('f-pname').value,
+    city:         document.getElementById('f-city').value || 'Bangalore',
+    space_type:   document.getElementById('f-space').value,
+    space_sqft:   +document.getElementById('f-sqft').value,
+    sunlight_hours: +document.getElementById('f-sun').value,
+    experience_level: document.getElementById('f-exp').value,
+    goals:        goals.length ? goals : ['grow fresh herbs'],
+    dietary_preferences: ['vegetarian'],
+    time_per_week_hours: +document.getElementById('f-time').value,
+    has_water_access: true,
+    soil_type:    document.getElementById('f-soil').value,
+  };
+  btn.disabled = true;
+  showView('view-loading');
+  await animatePipeline();
+  try {
+    let result;
+    if (token === 'demo') {
+      result = await api('/api/garden/demo', 'GET', null, false);
+    } else {
+      result = await api('/api/garden/plan', 'POST', {profile, save:true});
+    }
+    planData = result;
+    renderDashboard(result);
+    showView('view-dashboard');
+  } catch(e) {
+    alert('Error: ' + e.message + '\n\nMake sure the backend is running:\ncd backend && uvicorn main:app --reload');
+    showView('view-setup');
+  }
+  btn.disabled = false;
+  resetPipelineNodes();
+}
+
+async function animatePipeline() {
+  const stages = [
+    {node:'retriever', status:'Fetching weather & soil...', sub:'🐝 Retriever scanning your environment...'},
+    {node:'planner',   status:'Crafting your strategy...', sub:'🌳 Planner generating 8-week roadmap...'},
+    {node:'executor',  status:'Building calendar...',      sub:'🌧️ Executor scheduling your tasks...'},
+  ];
+  for (const s of stages) {
+    const n = document.getElementById('node-'+s.node);
+    n.classList.add('active');
+    document.getElementById('st-'+s.node).textContent = s.status;
+    document.getElementById('loading-sub').textContent = s.sub;
+    await sleep(1400);
+    n.classList.remove('active'); n.classList.add('done');
+    document.getElementById('st-'+s.node).textContent = '✓ Done';
+  }
+  await sleep(300);
+}
+function resetPipelineNodes() {
+  ['retriever','planner','executor'].forEach(n => {
+    const el = document.getElementById('node-'+n);
+    el.className = 'agent-node';
+    document.getElementById('st-'+n).textContent = 'Waiting';
+  });
+}
+function sleep(ms) { return new Promise(r => setTimeout(r,ms)); }
+
+// ══ Render dashboard ══════════════════════════════════════════════════════════
+function renderDashboard(data) {
+  const {plan, execution, env_context} = data;
+  const w = env_context.weather, soil = env_context.soil, an = env_context.analysis;
+
+  // Alerts
+  const ac = document.getElementById('alerts-container'); ac.innerHTML = '';
+  (plan.environmental_alerts||[]).filter(Boolean).forEach(a => {
+    ac.innerHTML += `<div class="alert-banner">⚠️ ${a}</div>`;
+  });
+
+  // Weather bar
+  const llmBadge = plan._llm_source ? `<span class="llm-badge">via ${plan._llm_source}</span>` : '';
+  document.getElementById('weather-bar').innerHTML = `
+    <div class="wstat"><div class="wstat-val">${w.temperature_c}°C</div><div class="wstat-lbl">Temperature</div></div>
+    <div class="wstat"><div class="wstat-val">${w.humidity_pct}%</div><div class="wstat-lbl">Humidity</div></div>
+    <div class="wstat"><div class="wstat-val">UV ${w.uv_index}</div><div class="wstat-lbl">UV Index</div></div>
+    <div class="wstat"><div class="wstat-val">${w.wind_speed_kmh}</div><div class="wstat-lbl">km/h Wind</div></div>
+    <div class="weather-phrase">${w.phrase} ${an.urban_heat_island_detected?'· 🌡️ UHI detected':''} ${an.watering_needed?'· 💧 Water now':''}</div>
+    <div style="font-size:.68rem;opacity:.75;margin-left:auto">${env_context.location.city} · ${w.source==='open_meteo_live'?'Live':'Estimated'}</div>`;
+
+  // Stats
+  const p = execution.progress;
+  document.getElementById('stats-row').innerHTML = `
+    <div class="stat-pill"><div class="stat-val">${p.total_tasks}</div><div class="stat-lbl">Tasks Scheduled</div></div>
+    <div class="stat-pill"><div class="stat-val">8</div><div class="stat-lbl">Week Plan</div></div>
+    <div class="stat-pill"><div class="stat-val">${p.total_milestones}</div><div class="stat-lbl">Milestones</div></div>
+    <div class="stat-pill"><div class="stat-val">₹${execution.shopping.essential_cost_inr}</div><div class="stat-lbl">Est. Start Cost</div></div>`;
+
+  // Summary
+  document.getElementById('summary-box').innerHTML = `
+    <div class="summary-title">${plan.plan_title} ${llmBadge}</div>
+    <p style="color:var(--ink);line-height:1.7;margin-bottom:8px">${plan.summary}</p>
+    <p style="color:var(--smoke);font-size:.88rem;line-height:1.6">${plan.garden_profile_analysis}</p>`;
+
+  // Crops
+  document.getElementById('crop-list').innerHTML = (plan.recommended_crops||[]).map(c => `
+    <div class="crop-item">
+      <div><div class="crop-name">🌱 ${c.name}</div><div class="crop-reason">${c.reason}</div></div>
+      <div class="crop-meta">
+        <span class="badge badge-${c.difficulty}">${c.difficulty}</span>
+        <span style="font-size:.72rem;color:var(--smoke)">${c.water_needs||''} water · ~${c.harvest_weeks}w</span>
+      </div>
+    </div>`).join('');
+
+  // Upcoming tasks
+  const upcoming = execution.upcoming_tasks.length ? execution.upcoming_tasks : (execution.task_schedule[0]?.tasks||[]).slice(0,4);
+  document.getElementById('task-list').innerHTML = upcoming.slice(0,5).map(t => `
+    <div class="task-item priority-${t.priority}" id="ti-${t.task_id}" onclick="toggleTask('${t.task_id}')">
+      <div class="task-check" id="tc-${t.task_id}">✓</div>
+      <div><div class="task-text">${t.task}</div><div class="task-due">Due: ${t.due_label||t.due_date}</div></div>
+    </div>`).join('') || '<div style="color:var(--smoke);font-size:.88rem;padding:8px">All tasks are in the weekly plan below.</div>';
+
+  // Sensors
+  document.getElementById('sensor-grid').innerHTML = `
+    <div class="sensor-item"><div class="sensor-val">${soil.soil_moisture_pct}%</div><div class="sensor-lbl">Moisture</div></div>
+    <div class="sensor-item"><div class="sensor-val">${soil.soil_temperature_c}°C</div><div class="sensor-lbl">Soil Temp</div></div>
+    <div class="sensor-item"><div class="sensor-val">${soil.soil_ph}</div><div class="sensor-lbl">pH</div></div>
+    <div class="sensor-item"><div class="sensor-val">${soil.npk_index}</div><div class="sensor-lbl">NPK Index</div></div>
+    <div class="sensor-item"><div class="sensor-val">${(soil.light_lux/1000).toFixed(0)}k</div><div class="sensor-lbl">Lux</div></div>
+    <div class="sensor-item" style="background:rgba(245,200,66,.08)"><div class="sensor-val" style="font-size:.8rem">🔧 Sim</div><div class="sensor-lbl">IoT Source</div></div>`;
+
+  // Tips
+  document.getElementById('tips-list').innerHTML = (plan.success_tips||[]).map(t => `
+    <div class="tip-item"><span>💚</span><span>${t}</span></div>`).join('');
+
+  // Weekly plan tabs
+  const tabsEl = document.getElementById('week-tabs'); tabsEl.innerHTML = '';
+  const panelsEl = document.getElementById('week-panels'); panelsEl.innerHTML = '';
+  (execution.task_schedule||[]).forEach((week, idx) => {
+    tabsEl.innerHTML += `<div class="week-tab${idx===0?' active':''}" onclick="showWeek(${idx})" id="wtab-${idx}">Wk ${week.week}</div>`;
+    const taskCards = week.tasks.map((t,ti) => `<div class="week-task-card"><span class="task-num">${ti+1}</span><span>${t.task}</span></div>`).join('');
+    const ms = week.milestone ? `<div class="milestone-badge">🏆 ${week.milestone.description} — by ${week.milestone.target_label}</div>` : '';
+    const warns = (week.warnings||[]).map(w => `<div class="warning-item">⚠️ ${w}</div>`).join('');
+    panelsEl.innerHTML += `
+      <div class="week-content${idx===0?' active':''}" id="wp-${idx}">
+        <div class="week-header"><div class="week-theme">${week.theme}</div><div class="week-label-badge">${week.week_label}</div></div>
+        <div class="week-focus">${week.focus}</div>
+        <div class="week-tasks-grid">${taskCards}</div>${ms}${warns}
+      </div>`;
+  });
+
+  // Shopping
+  const {immediate_needs, later_needs, total_cost_inr, essential_cost_inr} = execution.shopping;
+  document.getElementById('cost-summary').innerHTML = `
+    <div class="cost-item"><div class="cost-val">₹${essential_cost_inr}</div><div class="cost-lbl">Essential (Week 1-2)</div></div>
+    <div class="cost-item"><div class="cost-val">₹${total_cost_inr}</div><div class="cost-lbl">Total (8 Weeks)</div></div>
+    <div class="cost-item"><div class="cost-val">${execution.shopping.total_items}</div><div class="cost-lbl">Items</div></div>`;
+  const shopCard = items => items.map(s => `
+    <div class="shop-item">
+      <div class="shop-name">${s.item}</div><div class="shop-qty">${s.quantity}</div>
+      <div class="shop-footer"><span class="badge badge-${s.priority}">${s.priority}</span><span class="shop-cost">Week ${s.week_needed}${s.estimated_cost_inr?` · ₹${s.estimated_cost_inr}`:''}</span></div>
+    </div>`).join('');
+  document.getElementById('shopping-content').innerHTML = `
+    <div class="shop-group-title">🛒 Buy Now (Weeks 1–2)</div>
+    <div class="shop-grid">${shopCard(immediate_needs)}</div>
+    <div class="shop-group-title">📦 Buy Later</div>
+    <div class="shop-grid">${shopCard(later_needs)}</div>`;
+
+  // Reminders
+  document.getElementById('reminder-list').innerHTML = (execution.reminders||[]).map((r,i) => `
+    <div class="reminder-item" id="rem-${i}" onclick="toggleReminder(${i})">
+      <span class="reminder-icon">${r.icon}</span>
+      <span class="reminder-msg">${r.message}</span>
+      <span class="reminder-date">${r.date} ${r.time}</span>
+    </div>`).join('');
+}
+
+function showWeek(idx) {
+  document.querySelectorAll('.week-tab').forEach((t,i) => t.classList.toggle('active',i===idx));
+  document.querySelectorAll('.week-content').forEach((p,i) => p.classList.toggle('active',i===idx));
+}
+function toggleTask(id) { document.getElementById('ti-'+id)?.classList.toggle('done'); }
+function toggleReminder(i) { document.getElementById('rem-'+i)?.classList.toggle('done'); }
+
+// ══ Profiles ══════════════════════════════════════════════════════════════════
+async function loadProfiles() {
+  const grid = document.getElementById('profiles-grid');
+  if (token === 'demo') {
+    grid.innerHTML = '<div class="empty-state"><div class="empty-icon">🔐</div><div class="empty-text">Sign in to save and manage multiple garden profiles.</div></div>';
+    return;
+  }
+  try {
+    const profiles = await api('/api/profiles');
+    grid.innerHTML = profiles.map(p => `
+      <div class="profile-card" onclick="loadProfileIntoSetup(${JSON.stringify(p).replace(/"/g,'&quot;')})">
+        <div class="profile-city">🌿 ${p.profile_name}</div>
+        <div class="profile-meta">${p.city} · ${p.space_type} · ${p.space_sqft} sq ft</div>
+        <div class="profile-tags">
+          <span class="profile-tag">${p.experience_level}</span>
+          <span class="profile-tag">${p.sunlight_hours}h sun</span>
+          ${(p.goals||[]).slice(0,2).map(g=>`<span class="profile-tag">${g}</span>`).join('')}
+        </div>
+        <div class="profile-actions">
+          <button class="btn-outline" onclick="event.stopPropagation();loadProfileIntoSetup(${JSON.stringify(p).replace(/"/g,'&quot;')})">Use Profile</button>
+        </div>
+      </div>`).join('') +
+      `<div class="add-profile-btn" onclick="showView('view-setup')"><span>+</span> Add New Profile</div>`;
+  } catch(e) { grid.innerHTML = '<div class="empty-state"><div class="empty-text">Could not load profiles.</div></div>'; }
+}
+
+function loadProfileIntoSetup(p) {
+  document.getElementById('f-pname').value = p.profile_name || '';
+  document.getElementById('f-city').value  = p.city || '';
+  document.getElementById('f-sqft').value  = p.space_sqft || 40;
+  document.getElementById('f-sun').value   = p.sunlight_hours || 5;
+  document.getElementById('f-time').value  = p.time_per_week || 3;
+  if (p.space_type)        document.getElementById('f-space').value = p.space_type;
+  if (p.experience_level)  document.getElementById('f-exp').value   = p.experience_level;
+  if (p.soil_type)         document.getElementById('f-soil').value  = p.soil_type;
+  // Set goals
+  const goals = p.goals || [];
+  document.querySelectorAll('.goal-chip').forEach(c => c.classList.toggle('active', goals.includes(c.dataset.goal)));
+  showView('view-setup');
+}
+
+async function loadSavedPlans() {
+  const list = document.getElementById('plans-list');
+  if (token === 'demo') {
+    list.innerHTML = '<div class="empty-state"><div class="empty-icon">🔐</div><div class="empty-text">Sign in to save and reload plans.</div></div>';
+    return;
+  }
+  try {
+    const plans = await api('/api/plans');
+    if (!plans.length) { list.innerHTML = '<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-text">No saved plans yet. Generate your first plan!</div></div>'; return; }
+    list.innerHTML = plans.map(p => `
+      <div class="plan-row" onclick="reloadPlan(${p.id})">
+        <div><div class="plan-row-title">🌱 ${p.plan_title||'Garden Plan'}</div><div class="plan-row-date">${p.created_at?.slice(0,10)||''}</div></div>
+        <span style="color:var(--fern);font-size:.85rem;font-weight:600">Load →</span>
+      </div>`).join('');
+  } catch(e) { list.innerHTML = '<div class="empty-state"><div class="empty-text">Could not load plans.</div></div>'; }
+}
+
+async function reloadPlan(id) {
+  try {
+    const data = await api('/api/plans/'+id);
+    planData = data; renderDashboard(data); showView('view-dashboard');
+  } catch(e) { alert('Could not load plan: '+e.message); }
+}
+</script>
+</body>
+</html>
